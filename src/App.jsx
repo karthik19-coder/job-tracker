@@ -7,6 +7,7 @@ import Applications from './pages/Applications';
 import AddApplication from './pages/AddApplication';
 import EditApplication from './pages/EditApplication';
 import Analytics from './pages/Analytics';
+import Resources from './pages/Resources';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route path="/applications/new" element={<AddApplication />} />
           <Route path="/applications/:id" element={<EditApplication />} />
           <Route path="/analytics" element={<Analytics />} />
+          <Route path="/resources" element={<Resources />} />
         </Route>
       </Routes>
       <ToastContainer position="bottom-right" theme="dark" />

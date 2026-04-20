@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Briefcase, PlusCircle, PieChart, Menu, X, Trash2, AlertTriangle } from 'lucide-react';
+import { LayoutDashboard, Briefcase, PlusCircle, PieChart, Menu, X, Trash2, AlertTriangle, ShoppingBag } from 'lucide-react';
 import { useState, memo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
 import { toast } from 'react-toastify';
@@ -11,6 +11,7 @@ const navItems = [
   { name: 'Applications', path: '/applications',     icon: Briefcase },
   { name: 'Add New',      path: '/applications/new', icon: PlusCircle },
   { name: 'Analytics',    path: '/analytics',        icon: PieChart },
+  { name: 'Marketplace',  path: '/resources',        icon: ShoppingBag },
 ];
 
 // ── Memoised nav link ─────────────────────────────────────────────────────────

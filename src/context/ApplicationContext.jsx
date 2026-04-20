@@ -172,6 +172,34 @@ export function ApplicationProvider({ children }) {
     setApplications([]);
   }, []);
 
+  const importSampleData = useCallback(async () => {
+    try {
+      const res = await fetch('https://dummyjson.com/products?limit=8');
+      if (!res.ok) throw new Error('Failed to fetch');
+      const data = await res.json();
+      
+      const sampleJobs = data.products.map(p => ({
+        id: crypto.randomUUID(),
+        company: p.brand || 'Global Tech',
+        role: p.title,
+        location: 'Remote',
+        salary: p.price * 500, // Make it look like a salary
+        platform: p.category,
+        status: ['Applied', 'Interviewing', 'Offer'][Math.floor(Math.random() * 3)],
+        appliedDate: new Date().toISOString().split('T')[0],
+        notes: p.description,
+        bookmarked: Math.random() > 0.7,
+        createdAt: new Date().toISOString()
+      }));
+
+      setApplications(prev => [...prev, ...sampleJobs]);
+      return true;
+    } catch (err) {
+      console.error('Import failed', err);
+      return false;
+    }
+  }, []);
+
   const contextValue = useMemo(
     () => ({
       applications: Array.isArray(applications) ? applications : [],
@@ -180,8 +208,9 @@ export function ApplicationProvider({ children }) {
       deleteApplication,
       toggleBookmark,
       clearAllApplications,
+      importSampleData,
     }),
-    [applications, addApplication, updateApplication, deleteApplication, toggleBookmark, clearAllApplications]
+    [applications, addApplication, updateApplication, deleteApplication, toggleBookmark, clearAllApplications, importSampleData]
   );
 
   // ── Loading guard ─────────────────────────────────────────────────────────

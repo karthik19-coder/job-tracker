@@ -1,8 +1,9 @@
-import { useMemo, memo } from 'react';
+import { useMemo, memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
+import { toast } from 'react-toastify';
 import {
-  Briefcase, Calendar, Trophy, XCircle, PlusCircle, ArrowRight,
+  Briefcase, Calendar, Trophy, XCircle, PlusCircle, ArrowRight, Download,
 } from 'lucide-react';
 import {
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
@@ -101,25 +102,47 @@ function StatCard({ title, value, icon, ring }) {
 }
 
 // ── Empty chart placeholder ───────────────────────────────────────────────────
-function NoData() {
+function NoData({ onImport, isImporting }) {
   return (
     <div className="glass p-10 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 flex flex-col items-center text-center">
       <Briefcase className="w-12 h-12 text-slate-400 mb-4" />
-      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">No chart data yet</h3>
+      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">No application data yet</h3>
       <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-xs">
-        Add some applications and your analytics will appear here automatically.
+        Start by adding a job manually, or import some sample data from the external API to see how it works!
       </p>
-      <Link to="/applications/new"
-        className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium transition-all hover:scale-105">
-        Add your first job
-      </Link>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <button
+          onClick={onImport}
+          disabled={isImporting}
+          className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl flex items-center gap-2 font-medium transition-all hover:scale-105 disabled:opacity-50"
+        >
+          <Download className="w-5 h-5" />
+          {isImporting ? 'Importing...' : 'Import Sample Data'}
+        </button>
+        <Link to="/applications/new"
+          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center gap-2 font-medium shadow-lg shadow-indigo-600/30 transition-all hover:scale-105">
+          <PlusCircle className="w-5 h-5" /> Add Job
+        </Link>
+      </div>
     </div>
   );
 }
 
 // ── Main Dashboard ────────────────────────────────────────────────────────────
 export default function Dashboard() {
-  const { applications } = useApplications();
+  const [isImporting, setIsImporting] = useState(false);
+  const { applications, importSampleData } = useApplications();
+
+  const handleImport = async () => {
+    setIsImporting(true);
+    const success = await importSampleData();
+    setIsImporting(false);
+    if (success) {
+      toast.success('Successfully imported 8 sample jobs! 🏢');
+    } else {
+      toast.error('Failed to import data. Please try again.');
+    }
+  };
 
   // Stable reference — prevents nested useMemo deps from thrashing
   const apps = useMemo(
@@ -191,10 +214,22 @@ export default function Dashboard() {
             Here&#39;s a quick overview of your job search progress.
           </p>
         </div>
-        <Link to="/applications/new"
-          className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center gap-2 font-medium shadow-lg shadow-indigo-600/30 transition-all hover:scale-105 shrink-0">
-          <PlusCircle className="w-5 h-5" /> Quick Add
-        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          {apps.length > 0 && (
+            <button
+              onClick={handleImport}
+              disabled={isImporting}
+              className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl flex items-center gap-2 font-medium transition-all hover:scale-105 disabled:opacity-50"
+            >
+              <Download className="w-5 h-5" />
+              {isImporting ? 'Importing...' : 'Import Sample Data'}
+            </button>
+          )}
+          <Link to="/applications/new"
+            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl flex items-center gap-2 font-medium shadow-lg shadow-indigo-600/30 transition-all hover:scale-105 shrink-0">
+            <PlusCircle className="w-5 h-5" /> Quick Add
+          </Link>
+        </div>
       </div>
 
       {/* ── Stat cards ─────────────────────────────────────────────────────── */}
@@ -227,7 +262,7 @@ export default function Dashboard() {
           )}
         </div>
       ) : (
-        <NoData />
+        <NoData onImport={handleImport} isImporting={isImporting} />
       )}
 
       {/* ── Recent Activity ─────────────────────────────────────────────────── */}
